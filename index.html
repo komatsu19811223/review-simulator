@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>クチコミ点数シミュレーター｜ブランニューデイズ</title>
+<meta name="description" content="今のクチコミ件数と平均点を入れるだけで、目標の点数まで「あと★5が何件必要か」が分かる無料ツール。">
+<meta name="theme-color" content="#1580BE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D141B" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="クチコミ点数シミュレーター">
+<meta property="og:description" content="今のクチコミ件数と平均点を入れるだけで、目標の点数まで「あと★5が何件必要か」が分かる無料ツール。">
+<meta property="og:locale" content="ja_JP">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<style>
+  :root{
+    --ground:#F6F8FA;
+    --surface:#FFFFFF;
+    --surface-2:#F0F4F8;
+    --ink:#16202A;
+    --ink-2:#5A6B7A;
+    --ink-3:#8A9AA8;
+    --line:#DEE6EC;
+    --star:#F5A524;
+    --star-soft:#FDF0D8;
+    --blue:#1580BE;
+    --blue-soft:#4FC3F7;
+    --blue-wash:#EAF4FB;
+    --danger:#C93D3D;
+    --danger-wash:#FBEDED;
+    --shadow:0 1px 2px rgba(22,32,42,.05), 0 10px 28px -16px rgba(22,32,42,.22);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ground:#0D141B;
+      --surface:#151E27;
+      --surface-2:#1B2733;
+      --ink:#E9F0F6;
+      --ink-2:#9AACBB;
+      --ink-3:#6D7F8D;
+      --line:#26333F;
+      --star:#FFB63D;
+      --star-soft:#3A2E17;
+      --blue:#4FC3F7;
+      --blue-soft:#4FC3F7;
+      --blue-wash:#132836;
+      --danger:#F0706E;
+      --danger-wash:#361D1E;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -16px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0D141B;
+    --surface:#151E27;
+    --surface-2:#1B2733;
+    --ink:#E9F0F6;
+    --ink-2:#9AACBB;
+    --ink-3:#6D7F8D;
+    --line:#26333F;
+    --star:#FFB63D;
+    --star-soft:#3A2E17;
+    --blue:#4FC3F7;
+    --blue-soft:#4FC3F7;
+    --blue-wash:#132836;
+    --danger:#F0706E;
+    --danger-wash:#361D1E;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -16px rgba(0,0,0,.6);
+  }
+  :root[data-theme="light"]{
+    --ground:#F6F8FA;
+    --surface:#FFFFFF;
+    --surface-2:#F0F4F8;
+    --ink:#16202A;
+    --ink-2:#5A6B7A;
+    --ink-3:#8A9AA8;
+    --line:#DEE6EC;
+    --star:#F5A524;
+    --star-soft:#FDF0D8;
+    --blue:#1580BE;
+    --blue-soft:#4FC3F7;
+    --blue-wash:#EAF4FB;
+    --danger:#C93D3D;
+    --danger-wash:#FBEDED;
+    --shadow:0 1px 2px rgba(22,32,42,.05), 0 10px 28px -16px rgba(22,32,42,.22);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+    font-size:16px;
+    line-height:1.7;
+    -webkit-text-size-adjust:100%;
+  }
+  .tnum{font-variant-numeric:tabular-nums;}
+
+  .wrap{
+    max-width:600px;
+    margin:0 auto;
+    padding:28px 18px 64px;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+  }
+
+  /* ── ヘッダー ── */
+  .head{display:flex;flex-direction:column;gap:6px;}
+  .eyebrow{
+    font-size:11.5px;
+    letter-spacing:.16em;
+    font-weight:700;
+    color:var(--blue);
+    text-transform:uppercase;
+  }
+  h1{
+    margin:0;
+    font-size:26px;
+    line-height:1.35;
+    font-weight:800;
+    letter-spacing:-.01em;
+    text-wrap:balance;
+  }
+  .lede{margin:2px 0 0;color:var(--ink-2);font-size:14.5px;}
+
+  /* ── カード共通 ── */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    box-shadow:var(--shadow);
+  }
+  .card-title{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.09em;
+    color:var(--ink-2);
+    margin:0 0 14px;
+  }
+
+  /* ── 入力 ── */
+  .tabs{display:flex;gap:6px;background:var(--surface-2);padding:4px;border-radius:10px;margin-bottom:16px;}
+  .tab{
+    flex:1;
+    appearance:none;
+    border:0;
+    background:transparent;
+    color:var(--ink-2);
+    font:inherit;
+    font-size:13.5px;
+    font-weight:700;
+    padding:9px 6px;
+    border-radius:7px;
+    cursor:pointer;
+  }
+  .tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+
+  .fields{display:flex;flex-direction:column;gap:14px;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:13.5px;font-weight:700;color:var(--ink);}
+  .field .hint{font-size:12px;color:var(--ink-3);font-weight:400;}
+  input[type="number"]{
+    width:100%;
+    font:inherit;
+    font-size:17px;
+    font-variant-numeric:tabular-nums;
+    font-weight:700;
+    padding:11px 13px;
+    color:var(--ink);
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    border-radius:10px;
+  }
+  input[type="number"]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-wash);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  /* ── 星の内訳エディタ ── */
+  .dist{display:flex;flex-direction:column;gap:8px;}
+  .dist-row{display:grid;grid-template-columns:44px 1fr 84px;align-items:center;gap:10px;}
+  .dist-label{font-size:14px;font-weight:700;color:var(--star);white-space:nowrap;}
+  .dist-track{height:9px;border-radius:5px;background:var(--surface-2);overflow:hidden;}
+  .dist-fill{height:100%;background:var(--star);border-radius:5px;width:0;}
+  .dist-row input{padding:7px 9px;font-size:15px;}
+  .dist-sum{
+    margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
+    display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink-2);
+  }
+  .dist-sum b{color:var(--ink);font-size:15px;}
+
+  /* ── ヒーロー（答え） ── */
+  .hero{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:24px 20px 20px;
+    box-shadow:var(--shadow);
+    text-align:center;
+  }
+  .hero-q{font-size:14px;color:var(--ink-2);margin:0 0 2px;font-weight:700;}
+  .stars{font-size:19px;letter-spacing:.12em;color:var(--star);line-height:1;margin-bottom:10px;}
+  .big{
+    display:flex;align-items:baseline;justify-content:center;gap:4px;
+    font-variant-numeric:tabular-nums;
+  }
+  .big .num{
+    font-size:clamp(60px,20vw,92px);
+    font-weight:800;
+    letter-spacing:-.045em;
+    line-height:1;
+    color:var(--ink);
+  }
+  .big .unit{font-size:26px;font-weight:800;color:var(--ink-2);}
+  .hero-sub{margin:12px 0 0;font-size:14px;color:var(--ink-2);}
+  .hero-sub b{color:var(--ink);}
+  .hero-note{margin:8px 0 0;font-size:12px;color:var(--ink-3);}
+  .hero.state-warn .big .num{font-size:clamp(26px,7vw,34px);letter-spacing:-.02em;}
+  .goalpill{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--blue-wash);color:var(--blue);
+    font-size:12.5px;font-weight:700;
+    padding:5px 11px;border-radius:999px;margin-bottom:14px;
+  }
+
+  /* ── 3カード ── */
+  .grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media (min-width:520px){ .grid{grid-template-columns:1fr 1fr;} .grid .span2{grid-column:1/-1;} }
+  .mini{
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 16px;
+  }
+  .mini h3{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--ink-2);letter-spacing:.03em;}
+  .mini .v{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .mini .v small{font-size:15px;font-weight:800;margin-left:2px;}
+  .mini p{margin:6px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.6;}
+  .mini.risk{background:var(--danger-wash);border-color:transparent;}
+  .mini.risk .v{color:var(--danger);}
+  .mini.risk p{color:var(--ink-2);}
+  .mini.pace .v{color:var(--blue);}
+  .trade{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;}
+  .trade .one{color:var(--danger);font-size:22px;line-height:1;}
+  .trade .eq{color:var(--ink-3);font-size:14px;font-weight:700;}
+  .trade .many{color:var(--star);font-size:22px;line-height:1;letter-spacing:.04em;word-break:break-all;}
+
+  /* ── 階段 ── */
+  .ladder{display:flex;flex-direction:column;gap:9px;}
+  .step{display:grid;grid-template-columns:52px 1fr 74px;align-items:center;gap:11px;}
+  .step-score{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .step-track{height:10px;background:var(--surface-2);border-radius:5px;overflow:hidden;}
+  .step-fill{height:100%;background:var(--blue-soft);border-radius:5px;width:0;}
+  .step-need{text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);}
+  .step-need span{font-size:11.5px;color:var(--ink-3);font-weight:700;margin-left:1px;}
+  .step.is-target .step-fill{background:var(--blue);}
+  .step.is-target .step-score{color:var(--blue);}
+  .ladder-note{margin:14px 0 0;font-size:12.5px;color:var(--ink-2);}
+
+  @media (prefers-reduced-motion: no-preference){
+    .dist-fill,.step-fill{transition:width .35s cubic-bezier(.4,0,.2,1);}
+  }
+
+  .notes{font-size:12px;color:var(--ink-3);line-height:1.75;}
+  .notes h4{margin:0 0 6px;font-size:12px;color:var(--ink-2);font-weight:700;}
+  .notes ul{margin:0;padding-left:1.1em;}
+  .brand{
+    text-align:center;font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;
+    padding-top:4px;
+  }
+  .hidden{display:none !important;}
+</style>
+
+<div class="wrap">
+
+  <header class="head">
+    <div class="eyebrow">Google クチコミ</div>
+    <h1>あと★5を何件で、点数は上がる？</h1>
+    <p class="lede">今のクチコミ件数と点数を入れると、目標の点数まで「あと何件」かが出ます。集める目標をはっきりさせるための道具です。</p>
+  </header>
+
+  <!-- 入力 -->
+  <section class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tabSimple" role="tab" aria-selected="true" aria-controls="paneSimple">かんたん入力</button>
+      <button class="tab" id="tabDetail" role="tab" aria-selected="false" aria-controls="paneDetail">内訳で正確に</button>
+    </div>
+
+    <div class="fields" id="paneSimple" role="tabpanel" aria-labelledby="tabSimple">
+      <div class="row2">
+        <div class="field">
+          <label for="inCount">今のクチコミ件数</label>
+          <input type="number" id="inCount" inputmode="numeric" min="0" step="1" value="120">
+        </div>
+        <div class="field">
+          <label for="inAvg">今の平均点</label>
+          <input type="number" id="inAvg" inputmode="decimal" min="1" max="5" step="0.1" value="4.3">
+        </div>
+      </div>
+    </div>
+
+    <div class="fields hidden" id="paneDetail" role="tabpanel" aria-labelledby="tabDetail">
+      <div class="field">
+        <label>星ごとの件数<span class="hint">Googleのクチコミ画面に出ている棒グラフの数字を入れてください。こちらのほうが正確です。</span></label>
+        <div class="dist" id="distRows"></div>
+        <div class="dist-sum">
+          <span>合計 <b id="distCount" class="tnum">0</b> 件</span>
+          <span>平均 <b id="distAvg" class="tnum">–</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="fields" style="margin-top:14px;">
+      <div class="row2">
+        <div class="field">
+          <label for="inTarget">目標の平均点</label>
+          <input type="number" id="inTarget" inputmode="decimal" min="1" max="5" step="0.1" value="4.4">
+        </div>
+        <div class="field">
+          <label for="inPace">1ヶ月に集められる件数<span class="hint">分からなければ空欄でOK</span></label>
+          <input type="number" id="inPace" inputmode="numeric" min="0" step="1" value="5">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 答え -->
+  <section class="hero" id="hero">
+    <div class="goalpill" id="goalPill">目標 4.4</div>
+    <p class="hero-q" id="heroQ">目標の点数まで、あと</p>
+    <div class="stars" id="heroStars">★★★★★</div>
+    <div class="big"><span class="num" id="heroNum">–</span><span class="unit" id="heroUnit">件</span></div>
+    <p class="hero-sub" id="heroSub"></p>
+    <p class="hero-note" id="heroNote"></p>
+  </section>
+
+  <!-- 内訳カード -->
+  <div class="grid">
+    <div class="mini pace" id="cardPace">
+      <h3>達成までの目安</h3>
+      <div class="v" id="paceVal">–</div>
+      <p id="paceText"></p>
+    </div>
+
+    <div class="mini risk">
+      <h3>★1がついたときの影響</h3>
+      <div class="v" id="riskVal">–</div>
+      <p id="riskText"></p>
+    </div>
+
+    <div class="mini span2">
+      <h3>★1を1件もらうと、取り返しに必要な★5</h3>
+      <div class="trade">
+        <span class="one">★</span>
+        <span class="eq">1件 ＝ 取り返しに</span>
+        <span class="many" id="tradeStars">★★★★★</span>
+        <span class="eq"><b id="tradeNum">–</b>件</span>
+      </div>
+      <p id="tradeText"></p>
+    </div>
+  </div>
+
+  <!-- 階段 -->
+  <section class="card">
+    <h2 class="card-title">0.1点ずつ上げるのに必要な★5（今からの累計）</h2>
+    <div class="ladder" id="ladder"></div>
+    <p class="ladder-note" id="ladderNote"></p>
+  </section>
+
+  <section class="notes">
+    <h4>数字の見方</h4>
+    <ul>
+      <li>このツールは単純な平均で計算しています。Googleの表示は小数第1位に丸められるため、実際の見え方と数件ずれることがあります。</li>
+      <li>「かんたん入力」は表示されている平均点（例：4.3）から逆算するため<b>目安</b>です。正確に出したいときは「内訳で正確に」を使ってください。</li>
+      <li>平均5.0は、★4以下が1件でもあると理論上届きません（4.9が実質の上限になります）。</li>
+      <li>クチコミの依頼は、Googleのポリシーに沿って行ってください（見返りを渡しての依頼・サクラはアカウント停止の対象です）。</li>
+    </ul>
+  </section>
+
+  <div class="brand">ブランニューデイズ｜クチコミ点数シミュレーター</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var EPS = 1e-9;
+  var $ = function(id){ return document.getElementById(id); };
+
+  var mode = "simple";
+  var targetTouched = false;
+  var dist = {5:80, 4:25, 3:8, 2:4, 1:3};
+
+  /* ── 星の内訳エディタを組み立てる ── */
+  var distRows = $("distRows");
+  [5,4,3,2,1].forEach(function(s){
+    var row = document.createElement("div");
+    row.className = "dist-row";
+    var label = document.createElement("div");
+    label.className = "dist-label";
+    label.textContent = "★" + s;
+    var track = document.createElement("div");
+    track.className = "dist-track";
+    var fill = document.createElement("div");
+    fill.className = "dist-fill";
+    fill.id = "fill" + s;
+    track.appendChild(fill);
+    var inp = document.createElement("input");
+    inp.type = "number";
+    inp.min = "0";
+    inp.step = "1";
+    inp.inputMode = "numeric";
+    inp.value = dist[s];
+    inp.id = "dist" + s;
+    inp.setAttribute("aria-label", "★" + s + " の件数");
+    inp.addEventListener("input", function(){
+      dist[s] = Math.max(0, parseInt(inp.value, 10) || 0);
+      update();
+    });
+    row.appendChild(label); row.appendChild(track); row.appendChild(inp);
+    distRows.appendChild(row);
+  });
+
+  /* ── タブ切り替え ── */
+  function setMode(m){
+    mode = m;
+    $("tabSimple").setAttribute("aria-selected", m === "simple");
+    $("tabDetail").setAttribute("aria-selected", m === "detail");
+    $("paneSimple").classList.toggle("hidden", m !== "simple");
+    $("paneDetail").classList.toggle("hidden", m !== "detail");
+    update();
+  }
+  $("tabSimple").addEventListener("click", function(){ setMode("simple"); });
+  $("tabDetail").addEventListener("click", function(){ setMode("detail"); });
+
+  ["inCount","inAvg","inPace"].forEach(function(id){
+    $(id).addEventListener("input", update);
+  });
+  $("inTarget").addEventListener("input", function(){ targetTouched = true; update(); });
+
+  /* ── 計算 ── */
+  // 目標平均 t に届くために必要な★5の件数
+  function need5(n, a, t){
+    if (t <= a + EPS) return 0;
+    if (t >= 5 - EPS) return Infinity;
+    return Math.ceil((n * (t - a)) / (5 - t) - EPS);
+  }
+  // ★1が何件つくと平均が t(=a-0.1) 以下になるか
+  function harm1(n, a, t){
+    if (t <= 1 + EPS) return Infinity;
+    return Math.ceil((n * (t - a)) / (1 - t) - EPS);
+  }
+  function starRow(k){
+    var c = Math.max(1, Math.min(5, k));
+    return new Array(c + 1).join("★");
+  }
+  function fmt(x){ return x.toLocaleString("ja-JP"); }
+
+  function update(){
+    var n, a, exact;
+    if (mode === "detail"){
+      var total = 0, points = 0;
+      [5,4,3,2,1].forEach(function(s){
+        var c = dist[s];
+        total += c;
+        points += c * s;
+        var fill = $("fill" + s);
+        fill.dataset.count = c;
+      });
+      n = total;
+      a = total > 0 ? points / total : 0;
+      exact = true;
+      var max = Math.max.apply(null, [5,4,3,2,1].map(function(s){ return dist[s]; }));
+      [5,4,3,2,1].forEach(function(s){
+        $("fill" + s).style.width = (max > 0 ? (dist[s] / max * 100) : 0) + "%";
+      });
+      $("distCount").textContent = fmt(n);
+      $("distAvg").textContent = n > 0 ? a.toFixed(2) : "–";
+    } else {
+      n = Math.max(0, parseInt($("inCount").value, 10) || 0);
+      a = parseFloat($("inAvg").value);
+      exact = false;
+      if (isNaN(a)) a = 0;
+    }
+
+    // 目標の自動追従（ユーザーが触るまで）
+    if (!targetTouched && n > 0 && a > 0){
+      var auto = Math.min(5, Math.round((Math.floor(a * 10) / 10 + 0.1) * 10) / 10);
+      $("inTarget").value = auto.toFixed(1);
+    }
+    var t = parseFloat($("inTarget").value);
+    if (isNaN(t)) t = a;
+    var pace = Math.max(0, parseInt($("inPace").value, 10) || 0);
+
+    var hero = $("hero"), heroNum = $("heroNum"), heroUnit = $("heroUnit");
+    var heroQ = $("heroQ"), heroSub = $("heroSub"), heroNote = $("heroNote");
+    var heroStars = $("heroStars"), goalPill = $("goalPill");
+
+    goalPill.textContent = "目標 " + (isNaN(t) ? "–" : t.toFixed(1));
+    hero.classList.remove("state-warn");
+    heroStars.classList.remove("hidden");
+    heroUnit.classList.remove("hidden");
+    heroNote.textContent = "";
+
+    // ── 入力が足りない ──
+    if (n <= 0 || a <= 0){
+      hero.classList.add("state-warn");
+      heroStars.classList.add("hidden");
+      heroUnit.classList.add("hidden");
+      heroQ.textContent = "";
+      heroNum.textContent = "件数と平均点を入れてください";
+      heroSub.textContent = "";
+      renderLadder(0, 0, 0);
+      renderCards(0, 0, 0);
+      return;
+    }
+
+    // ── 目標の妥当性 ──
+    if (t >= 5 - EPS){
+      hero.classList.add("state-warn");
+      heroStars.classList.add("hidden");
+      heroUnit.classList.add("hidden");
+      heroQ.textContent = "";
+      heroNum.textContent = "5.0は理論上、届きません";
+      heroSub.innerHTML = "★4以下が1件でもあると平均5.0にはなりません。<b>4.9</b>を上限の目標にしてください。";
+      renderLadder(n, a, t);
+      renderCards(n, a, pace);
+      return;
+    }
+    if (t <= a + EPS){
+      hero.classList.add("state-warn");
+      heroStars.classList.add("hidden");
+      heroUnit.classList.add("hidden");
+      heroQ.textContent = "";
+      heroNum.textContent = "すでに目標を超えています 🎉";
+      heroSub.innerHTML = "今の平均は <b>" + a.toFixed(2) + "</b>。目標をもう少し上に設定してみてください。";
+      renderLadder(n, a, t);
+      renderCards(n, a, pace);
+      return;
+    }
+
+    // ── 本命の答え ──
+    var x = need5(n, a, t);
+    var after = (n * a + 5 * x) / (n + x);
+    heroQ.textContent = "目標 " + t.toFixed(1) + " まで、あと★5を";
+    heroStars.textContent = "★★★★★";
+    heroNum.textContent = fmt(x);
+    heroUnit.textContent = "件";
+    heroSub.innerHTML = "★5を" + fmt(x) + "件集めると、平均は <b>" + after.toFixed(2) + "</b> になります（" + fmt(n) + "件 → " + fmt(n + x) + "件）";
+
+    if (!exact){
+      // 表示平均の丸め（±0.05）による振れ幅を正直に出す
+      var lo = need5(n, Math.min(5, a + 0.05), t);
+      var hi = need5(n, Math.max(0, a - 0.05), t);
+      if (isFinite(lo) && isFinite(hi) && hi > lo){
+        heroNote.textContent = "※表示の平均点からの目安です（実際は " + fmt(lo) + "〜" + fmt(hi) + "件）。正確に出すには「内訳で正確に」へ。";
+      }
+    }
+
+    renderLadder(n, a, t);
+    renderCards(n, a, pace);
+
+    // 達成までの月数
+    var paceVal = $("paceVal"), paceText = $("paceText");
+    if (pace > 0){
+      var months = Math.ceil(x / pace - EPS);
+      paceVal.innerHTML = fmt(months) + '<small>ヶ月</small>';
+      paceText.textContent = "1ヶ月に" + fmt(pace) + "件のペースなら、" + fmt(months) + "ヶ月で目標に届きます（週" + (Math.round(pace / 4.3 * 10) / 10) + "件ペース）。";
+    } else {
+      paceVal.textContent = "–";
+      paceText.textContent = "1ヶ月に集められる件数を入れると、達成までの月数が出ます。";
+    }
+  }
+
+  /* ── ★1のダメージ／取り返しコスト ── */
+  function renderCards(n, a, pace){
+    var riskVal = $("riskVal"), riskText = $("riskText");
+    var tradeNum = $("tradeNum"), tradeStars = $("tradeStars"), tradeText = $("tradeText");
+
+    if (n <= 0 || a <= 0){
+      riskVal.textContent = "–"; riskText.textContent = "";
+      tradeNum.textContent = "–"; tradeStars.textContent = "★"; tradeText.textContent = "";
+      $("paceVal").textContent = "–"; $("paceText").textContent = "";
+      return;
+    }
+
+    // 0.1下がるまでに必要な★1の件数
+    var down = Math.round((a - 0.1) * 100) / 100;
+    var y = harm1(n, a, down);
+    if (isFinite(y) && y > 0){
+      riskVal.innerHTML = fmt(y) + '<small>件で</small>';
+      riskText.textContent = "★1が" + fmt(y) + "件つくと、平均は " + down.toFixed(2) + " 前後まで下がります。件数が少ないお店ほど1件の影響が大きく出ます。";
+    } else {
+      riskVal.textContent = "–";
+      riskText.textContent = "この平均点では計算できません。";
+    }
+
+    // ★1を1件もらったときの取り返しコスト（件数によらず一定）
+    var rec = Math.ceil((a - 1) / (5 - a) - EPS);
+    if (isFinite(rec) && rec > 0 && a < 5){
+      tradeNum.textContent = fmt(rec);
+      tradeStars.textContent = new Array(Math.min(rec, 12) + 1).join("★") + (rec > 12 ? "…" : "");
+      tradeText.textContent = "★1が1件つくと、★5を" + fmt(rec) + "件もらってようやく元の点数に戻ります。今の平均が高いお店ほど、1件の★1で失うものが大きくなります。";
+    } else {
+      tradeNum.textContent = "–";
+      tradeStars.textContent = "★";
+      tradeText.textContent = "";
+    }
+  }
+
+  /* ── 0.1刻みの階段 ── */
+  function renderLadder(n, a, t){
+    var ladder = $("ladder"), note = $("ladderNote");
+    ladder.innerHTML = "";
+    if (n <= 0 || a <= 0){ note.textContent = ""; return; }
+
+    var start = Math.round((Math.floor(a * 10) / 10 + 0.1) * 10) / 10;
+    var steps = [];
+    for (var s = start; s <= 4.9 + EPS && steps.length < 6; s = Math.round((s + 0.1) * 10) / 10){
+      if (s <= a + EPS) continue;
+      steps.push({ score: s, need: need5(n, a, s) });
+    }
+    if (steps.length === 0){
+      note.textContent = "すでに4.9以上です。ここから先は「下げないこと」が目標になります。";
+      return;
+    }
+    var max = steps[steps.length - 1].need || 1;
+    steps.forEach(function(st){
+      var row = document.createElement("div");
+      row.className = "step" + (Math.abs(st.score - t) < 0.001 ? " is-target" : "");
+      var sc = document.createElement("div");
+      sc.className = "step-score tnum";
+      sc.textContent = st.score.toFixed(1);
+      var track = document.createElement("div");
+      track.className = "step-track";
+      var fill = document.createElement("div");
+      fill.className = "step-fill";
+      var need = document.createElement("div");
+      need.className = "step-need tnum";
+      if (isFinite(st.need)){
+        need.innerHTML = fmt(st.need) + '<span>件</span>';
+        fill.style.width = Math.max(3, st.need / max * 100) + "%";
+      } else {
+        need.innerHTML = '–';
+      }
+      track.appendChild(fill);
+      row.appendChild(sc); row.appendChild(track); row.appendChild(need);
+      ladder.appendChild(row);
+    });
+    note.textContent = "上に行くほど、同じ0.1でも必要な件数が増えます。早いうちに動くほど楽に上がります。";
+  }
+
+  setMode("simple");
+  update();
+})();
+</script>
+</body>
+</html>
